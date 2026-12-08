@@ -164,7 +164,7 @@
         <label class="field"><span>Rédacteur par défaut des CR</span><input data-meta="redacteur" value="${esc(redacteur)}" placeholder="Prénom NOM"></label>
         <label class="field"><span>Mention en fin de CR</span><textarea data-meta="mentionCR" rows="4" placeholder="Texte ajouté à la fin de chaque CR (facultatif)">${esc(mention)}</textarea></label>
         <p class="muted">${usage}</p>
-        <p class="muted">Version de l'application : 0.2 (prototype)</p>
+        <p class="muted">Version de l'application : 0.3 (prototype)</p>
       </div>`, 'Réglages', '#/');
     root.addEventListener('change', async (e) => {
       if (e.target.dataset.meta) { await DB.setMeta(e.target.dataset.meta, e.target.value); toast('Enregistré'); }
@@ -440,16 +440,22 @@
         : `<p class="empty">Aucun plan. <a href="#/affaire/${affaire.id}">Ajoutez des plans sur la fiche affaire</a> (PDF ou image).</p>`;
     } else if (tab === 'cr') {
       const share = U.canShareFiles();
+      const envois = (visite.envois || []).slice(-3).reverse();
       body = `
         <p class="muted">Le CR reprend les présences, l'avancement, les observations nouvelles, en cours et levées lors de cette visite, et les remarques générales.</p>
         <div class="export-list">
-          <button class="big" data-act="pdf">CR en PDF</button>
-          <p class="muted">Ouvre l'aperçu d'impression : choisissez « Enregistrer au format PDF ».</p>
+          <button class="primary big" data-act="email">✉ Envoyer par e-mail</button>
+          <p class="muted">Choix des destinataires et des pièces jointes (PDF, Word, Excel).</p>
+          ${envois.length ? `<ul class="histo">${envois.map((x) => `<li>E-mail préparé le ${new Date(x.date).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }).replace(' ', ' à ')} : ${x.a.length} destinataire(s), ${x.formats.join(' + ').toUpperCase()}</li>`).join('')}</ul>` : ''}
+          <h3>Fichiers</h3>
+          <button class="big" data-act="pdf-file">CR en PDF</button>
           <button class="big" data-act="docx">CR en Word (.docx)</button>
           <p class="muted">Pour retravailler le CR sur PC avant diffusion.</p>
           <button class="big" data-act="xlsx">Observations de la visite (Excel)</button>
+          <button data-act="pdf">Imprimer le CR</button>
+          <p class="muted">Aperçu d'impression du navigateur.</p>
         </div>
-        ${share ? '<p class="muted">Les fichiers Word et Excel s\'ouvrent dans le menu de partage (Outlook, OneDrive, Teams…).</p>' : ''}`;
+        ${share ? '<p class="muted">Les fichiers s\'ouvrent dans le menu de partage (Outlook, OneDrive, Teams…).</p>' : ''}`;
     }
 
     const root = mount(`
@@ -502,6 +508,21 @@
         location.hash = '#/affaire/' + affaire.id;
       }
       if (act === 'pdf') { await ExportPDF.print(data, visite); }
+      if (act === 'email') {
+        await Envoi.open(data, visite, (ext) => nomFichier(affaire, visite, ext), async (envoi) => {
+          visite.envois = (visite.envois || []).concat({ date: new Date().toISOString(), ...envoi });
+          await DB.put('visites', visite);
+          if (location.hash === '#/visite/' + visite.id) viewVisite(id);
+        });
+      }
+      if (act === 'pdf-file') {
+        t.disabled = true; toast('Génération du CR PDF…', 20000);
+        try {
+          const blob = await ExportPdfFile.build(data, visite);
+          toast('CR PDF prêt');
+          await U.share(blob, nomFichier(affaire, visite, 'pdf'), `CR visite n°${visite.numero}`);
+        } catch (err) { alert('Génération impossible : ' + err.message); } finally { t.disabled = false; }
+      }
       if (act === 'docx') {
         t.disabled = true; toast('Génération du CR Word…');
         try {

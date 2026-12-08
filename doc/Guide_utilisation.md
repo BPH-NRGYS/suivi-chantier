@@ -1,6 +1,6 @@
 # Suivi de chantier NRGYS — Guide d'utilisation
 
-Prototype v0.2 — 24/11/2026 (ajout des plans de repérage)
+Prototype v0.3 — 08/12/2026 (ajout de l'envoi du CR par e-mail)
 
 ## 1. À quoi sert l'outil
 
@@ -11,6 +11,7 @@ Application pour tablette Android qui sert à mener une visite de chantier MOE e
 - observations par entreprise, avec localisation, échéance, mention « urgent » et photos annotées ;
 - **plans de repérage** : fonds de plans en PDF ou en image, avec une puce numérotée par observation ;
 - **reprise automatique** : chaque visite reprend les observations non levées des visites précédentes ;
+- **envoi du CR par e-mail** avec choix des destinataires et des pièces jointes ;
 - exports : CR en PDF, CR en Word (.docx) modifiable, observations en Excel, registre complet de l'affaire en Excel.
 
 L'appli fonctionne **sans réseau**. Les données restent **dans la tablette**, sans serveur ni abonnement.
@@ -61,10 +62,11 @@ Supprimer un plan conserve les observations : elles perdent seulement leur puce.
 
 | Export | Usage | Comment |
 |---|---|---|
-| CR en PDF | Diffusion directe | Aperçu d'impression Android → « Enregistrer au format PDF » |
+| CR en PDF | Diffusion directe | Fichier PDF : menu de partage (OneDrive, Outlook, Teams…) |
 | CR en Word | Relecture et retouches sur PC | Menu de partage : OneDrive, Outlook, Teams… |
 | Observations de la visite (Excel) | Suivi, tri, filtres | Menu de partage |
 | Registre des observations (Excel) | Historique complet de l'affaire | Depuis la fiche affaire |
+| Imprimer le CR | Impression papier | Aperçu d'impression du navigateur |
 
 Contenu du CR :
 
@@ -77,6 +79,20 @@ Contenu du CR :
 - remarques générales et prochaine visite.
 
 Une observation levée figure une dernière fois au CR de sa levée, sans photo, puis disparaît des CR suivants.
+
+**Envoi par e-mail** : onglet **CR / Exports** → **✉ Envoyer par e-mail**.
+
+1. **Destinataires** : les intervenants qui ont une adresse sur la fiche affaire. Par défaut, ceux cochés « Diffusion » dans l'onglet Présences sont sélectionnés. Le champ « Autres adresses » est mémorisé pour l'affaire.
+2. **Pièces jointes** : CR en PDF, CR en Word, observations en Excel (un ou plusieurs ; le choix est mémorisé).
+3. **Objet et message** : préremplis et modifiables.
+4. **Préparer l'e-mail** génère les fichiers, puis **Ouvrir dans Outlook** :
+   - les adresses sont copiées dans le presse-papiers ;
+   - le menu de partage s'ouvre : choisir **Outlook** ;
+   - dans le champ « À » : **appui long → Coller**.
+
+Android ne permet pas à une appli web de remplir elle-même les destinataires d'un e-mail avec pièces jointes : d'où le copier-coller. Sans réseau, l'e-mail part de la boîte d'envoi d'Outlook à la reconnexion. Sur PC, l'appli télécharge les fichiers et ouvre la messagerie avec destinataires, objet et message remplis : il reste à joindre les fichiers.
+
+L'onglet garde la trace des trois derniers e-mails préparés (date, nombre de destinataires, formats). L'appli ne peut pas savoir si l'e-mail a réellement été envoyé.
 
 ## 5. Sauvegarde — à faire régulièrement
 
@@ -111,7 +127,7 @@ Une fois l'appli publiée, sur chaque tablette :
 | Format du CR | Proposé sans modèle NRGYS | **À fournir :** un CR de visite actuel pour aligner rubriques et formulations |
 | Liste des lots | Libre (saisie par intervenant) | **À fournir :** liste standard des lots et codes, si elle existe |
 | Mention en fin de CR | Vide par défaut, réglable | **À fournir :** texte type, par exemple le délai de contestation du CR |
-| Tests sur tablette réelle | Testé sur PC, dans un navigateur au format tablette, et hors ligne dans Edge | **À tester :** appareil photo, dictée et impression PDF sur la tablette Android de l'équipe |
+| Tests sur tablette réelle | Testé sur PC, dans un navigateur au format tablette, et hors ligne dans Edge | **À tester :** appareil photo, dictée et impression PDF sur la tablette Android de l'équipe, et l'envoi par e-mail : Outlook doit reprendre l'objet, le message et les pièces jointes |
 | Hébergement | Publié sur GitHub Pages (voir § 6) | Passage sur Azure possible plus tard, si l'informatique le demande |
 | Synchronisation entre tablettes | Non prévue (sauvegarde manuelle) | Version 2 possible (SharePoint ou OneDrive) |
 | Diagnostic de l'existant | Hors périmètre v0.1 | Version 2 : relevé des équipements |
@@ -120,10 +136,11 @@ Une fois l'appli publiée, sur chaque tablette :
 
 ## 8. Maintenance (pour qui reprendra le code)
 
-- Code dans `C:\00_Dev\suivi-chantier\app\`. HTML, CSS et JavaScript simples, sans étape de compilation. Seule dépendance : **PDF.js 4.10.38** (Mozilla, licence Apache 2.0), copiée dans `lib/pdfjs/` pour la lecture des plans PDF.
+- Code dans `C:\00_Dev\suivi-chantier\app\`. HTML, CSS et JavaScript simples, sans étape de compilation. Deux bibliothèques, copiées dans `lib/` : **PDF.js 4.10.38** (Mozilla, licence Apache 2.0) pour lire les plans PDF, et **pdfmake 0.2.15** (licence MIT) pour créer le CR en fichier PDF.
 - `js/model.js` : règles métier (numérotation, statut des observations à une visite donnée).
 - `js/export-docx.js`, `js/export-xlsx.js` : génération Word et Excel (fichiers Office construits directement).
 - `js/export-pdf.js` + fin de `css/app.css` : mise en page du CR PDF.
 - `js/annot.js` : éditeur d'annotation des photos.
 - `js/plans.js` : import des plans, visionneuse avec zoom et puces, image des plans pour les CR.
-- **À chaque mise à jour publiée**, changer `VERSION` dans `sw.js` (actuellement v2) pour que les tablettes récupèrent la nouvelle version.
+- `js/export-pdf-file.js` : CR en fichier PDF (pdfmake) ; `js/envoi.js` : fenêtre d'envoi par e-mail.
+- **À chaque mise à jour publiée**, changer `VERSION` dans `sw.js` (actuellement v3) pour que les tablettes récupèrent la nouvelle version.
