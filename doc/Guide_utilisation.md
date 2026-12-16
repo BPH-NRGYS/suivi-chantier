@@ -127,7 +127,7 @@ Une fois l'appli publiée, sur chaque tablette :
 | Format du CR | Proposé sans modèle NRGYS | **À fournir :** un CR de visite actuel pour aligner rubriques et formulations |
 | Liste des lots | Libre (saisie par intervenant) | **À fournir :** liste standard des lots et codes, si elle existe |
 | Mention en fin de CR | Vide par défaut, réglable | **À fournir :** texte type, par exemple le délai de contestation du CR |
-| Tests sur tablette réelle | Testé sur PC, dans un navigateur au format tablette, et hors ligne dans Edge | **À tester :** appareil photo, dictée et impression PDF sur la tablette Android de l'équipe, et l'envoi par e-mail : Outlook doit reprendre l'objet, le message et les pièces jointes |
+| Tests sur tablette réelle | Validé : installation sur tablette Android et utilisation lors d'OPR sur un chantier (décembre 2026) | Recueillir les retours de l'équipe après diffusion |
 | Hébergement | Publié sur GitHub Pages (voir § 6) | Passage sur Azure possible plus tard, si l'informatique le demande |
 | Synchronisation entre tablettes | Non prévue (sauvegarde manuelle) | Version 2 possible (SharePoint ou OneDrive) |
 | Diagnostic de l'existant | Hors périmètre v0.1 | Version 2 : relevé des équipements |
